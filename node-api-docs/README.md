@@ -50,16 +50,26 @@ const Packager = require('@turbowarp/packager');
 
 Next you have to get a project file from somewhere. It can be a project.json or a full sb, sb2, or sb3 file. The packager doesn't provide any API for this, you have to find it on your own. Your data must be an ArrayBuffer, Uint8Array, or Node.js Buffer.
 
+Choose one of the following examples. The asynchronous snippets here and below
+belong inside an `async` function when using CommonJS (`require`).
+
+Fetch a remote URL:
+
 ```js
-// Fetch a remote URL:
 const fetch = require('cross-fetch').default; // or whatever your favorite HTTP library is
 const projectData = await (await fetch('https://packager.turbowarp.org/example.sb3')).arrayBuffer();
+```
 
-// or use a local file:
+Or read a local file:
+
+```js
 const fs = require('fs');
 const projectData = fs.readFileSync('project.sb3');
+```
 
-// or fetch a shared Scratch project:
+Or fetch a shared Scratch project:
+
+```js
 const fetch = require('cross-fetch').default; // or whatever your favorite HTTP library is
 const id = '437419376';
 const projectMetadata = await (await fetch(`https://trampoline.turbowarp.org/api/projects/${id}`)).json();
