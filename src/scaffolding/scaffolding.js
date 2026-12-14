@@ -1,14 +1,14 @@
 import JSZip from '@turbowarp/jszip';
 
-import {VM, Renderer, AudioEngine, BitmapAdapter} from './scratch-libraries';
-import Storage from './storage';
-import {EventTarget} from '../common/event-target';
-import VideoProvider from './video';
-import Cloud from './cloud';
-import Question from './question';
-import {ListMonitor, VariableMonitor} from './monitor';
-import ControlBar from './control-bar';
-import {isValidListValue, isValidVariableValue} from './verify-value';
+import {VM, Renderer, AudioEngine, BitmapAdapter} from './scratch-libraries.js';
+import Storage from './storage.js';
+import {EventTarget} from '../common/event-target.js';
+import VideoProvider from './video.js';
+import Cloud from './cloud.js';
+import Question from './question.js';
+import {ListMonitor, VariableMonitor} from './monitor.js';
+import ControlBar from './control-bar.js';
+import {isValidListValue, isValidVariableValue} from './verify-value.js';
 import defaultMessages from './messages.json';
 import styles from './style.css';
 
@@ -259,8 +259,9 @@ class Scaffolding extends EventTarget {
   }
 
   relayout () {
-    const totalWidth = Math.max(1, this._root.offsetWidth);
-    const totalHeight = Math.max(1, this._root.offsetHeight);
+    const rootRect = this._root.getBoundingClientRect();
+    const totalWidth = Math.max(1, rootRect.width);
+    const totalHeight = Math.max(1, rootRect.height);
 
     const offsetFromTop = this._offsetFromTop + this._topControls.computeHeight();
     const offsetFromBottom = this._offsetFromBottom;
@@ -319,10 +320,16 @@ class Scaffolding extends EventTarget {
       }
     }
 
+    // Snap dimensions to the device-pixel grid so the canvas drawing buffer and CSS box size match exactly, avoiding any blur.
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (value) => Math.round(value * dpr) / dpr;
+
+    width = snap(width);
+    height = snap(height);
     const distanceFromTop = totalHeight - height;
     const distanceFromLeft = totalWidth - width;
-    const translateY = (distanceFromLeft - offsetFromLeft - offsetFromRight) / 2 + offsetFromLeft - (distanceFromLeft / 2);
-    const translateX = (distanceFromTop - offsetFromTop - offsetFromBottom) / 2 + offsetFromTop - (distanceFromTop / 2);
+    const translateY = snap((distanceFromLeft - offsetFromLeft - offsetFromRight) / 2 + offsetFromLeft - (distanceFromLeft / 2));
+    const translateX = snap((distanceFromTop - offsetFromTop - offsetFromBottom) / 2 + offsetFromTop - (distanceFromTop / 2));
 
     this._layers.style.transform = `translate(${translateY}px, ${translateX}px)`;
     this._layers.style.width = `${width}px`;
@@ -366,7 +373,13 @@ class Scaffolding extends EventTarget {
       }
     });
 
+    // VM resets cloud provider on each project load, which is reachable via extensions.
+    // So we have to do this on every load.
     this.cloudManager = new Cloud.CloudManager(this);
+    this.vm.runtime.on('PROJECT_LOADED', () => {
+      this.vm.setCloudProvider(this.cloudManager);
+      this.cloudManager.projectReady();
+    });
 
     this.renderer = new Renderer(
       this._canvas,
@@ -475,8 +488,6 @@ class Scaffolding extends EventTarget {
   loadProject (data) {
     return this.vm.loadProject(data)
       .then(() => {
-        this.vm.setCloudProvider(this.cloudManager);
-        this.cloudManager.projectReady();
         this.renderer.draw();
         // Render again after a short delay because some costumes are loaded async
         setTimeout(() => {
