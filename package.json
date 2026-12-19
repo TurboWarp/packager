@@ -32,7 +32,6 @@
   },
   "license": "MPL-2.0",
   "dependencies": {
-    "@fiahfy/icns": "^0.0.7",
     "@turbowarp/json": "^0.1.1",
     "@turbowarp/jszip": "^4.0.0",
     "@turbowarp/sbdl": "^7.0.0",
@@ -42,32 +41,27 @@
   "devDependencies": {
     "@babel/core": "^7.16.5",
     "@babel/preset-env": "^7.16.5",
-    "@turbowarp/scratch-storage": "^2.0.0",
-    "@turbowarp/scratch-svg-renderer": "^1.1.0",
-    "babel-loader": "^8.2.3",
-    "copy-webpack-plugin": "^6.4.1",
+    "@turbowarp/scratch-render-fonts": "^1.0.0",
+    "@turbowarp/scratch-storage": "^3.0.0",
+    "@turbowarp/scratch-svg-renderer": "^2.0.0",
+    "babel-loader": "^10.1.1",
+    "buffer": "^6.0.3",
+    "copy-webpack-plugin": "^14.0.0",
     "cross-env": "^10.1.0",
-    "css-loader": "^5.2.7",
+    "css-loader": "^7.1.5",
     "fastestsmallesttextencoderdecoder": "^1.0.22",
-    "file-loader": "^6.2.0",
-    "html-webpack-plugin": "^4.5.2",
+    "html-webpack-plugin": "^5.6.8",
     "rimraf": "^2.7.1",
     "scratch-audio": "github:TurboWarp/scratch-audio#develop",
     "scratch-render": "github:TurboWarp/scratch-render#develop",
     "scratch-vm": "github:TurboWarp/scratch-vm#develop",
-    "style-loader": "^2.0.0",
+    "style-loader": "^4.0.0",
     "svelte": "^3.44.3",
-    "svelte-loader": "^3.1.2",
-    "url-loader": "^4.1.1",
-    "webpack": "4.47.0",
-    "webpack-bundle-analyzer": "^4.5.0",
-    "webpack-cli": "^4.9.1",
-    "webpack-dev-server": "^3.11.3",
-    "worker-loader": "^2.0.0"
-  },
-  "overrides": {
-    "webpack@4.47.0": {
-      "terser-webpack-plugin": "^4.2.3"
-    }
+    "svelte-loader": "^3.2.4",
+    "webpack": "5.113.0",
+    "webpack-bundle-analyzer": "^5.4.3",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.1",
+    "worker-loader": "^3.0.8"
   }
 }

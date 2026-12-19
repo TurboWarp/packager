@@ -1,6 +1,6 @@
 import JSZip from '@turbowarp/jszip';
 
-import {VM, Renderer, AudioEngine, BitmapAdapter} from './scratch-libraries.js';
+import {VM, Renderer, AudioEngine, BitmapAdapter, loadFonts} from './scratch-libraries.js';
 import Storage from './storage.js';
 import {EventTarget} from '../common/event-target.js';
 import VideoProvider from './video.js';
@@ -318,6 +318,8 @@ class Scaffolding extends EventTarget {
   }
 
   setup () {
+    loadFonts();
+
     this.vm = new VM();
     this.vm.setCompatibilityMode(true);
     this.vm.setLocale(navigator.language);
@@ -458,7 +460,8 @@ class Scaffolding extends EventTarget {
   }
 
   loadProject (data) {
-    return this.vm.loadProject(data)
+    return loadFonts()
+      .then(() => this.vm.loadProject(data))
       .then(() => {
         this.renderer.draw();
         // Render again after a short delay because some costumes are loaded async

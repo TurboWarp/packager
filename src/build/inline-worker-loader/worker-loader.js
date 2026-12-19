@@ -6,8 +6,8 @@ module.exports.pitch = function inlineWorkerLoaderPitch (...args) {
     get(target, property) {
       if (property === 'query') {
         return {
-          inline: true,
-          fallback: false
+          inline: 'no-fallback',
+          esModule: false
         };
       }
       return target[property];
