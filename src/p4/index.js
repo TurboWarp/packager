@@ -8,9 +8,13 @@ document.body.setAttribute('p4-loaded', '');
 
 // Remove the service worker that older versions installed
 if ('serviceWorker' in navigator) {
+  const oldWorkerURL = new URL('sw.js', location.href).href;
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     for (const registration of registrations) {
-      registration.unregister();
+      const worker = registration.active || registration.waiting || registration.installing;
+      if (worker && worker.scriptURL === oldWorkerURL) {
+        registration.unregister();
+      }
     }
   });
   caches.keys().then((keys) => {
