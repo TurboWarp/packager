@@ -7,7 +7,7 @@ const app = new P4({
 document.body.setAttribute('p4-loaded', '');
 
 // Remove the service worker that older versions installed
-if ('serviceWorker' in navigator) {
+if (!process.env.STANDALONE && 'serviceWorker' in navigator) {
   const oldWorkerURL = new URL('sw.js', location.href).href;
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     for (const registration of registrations) {
