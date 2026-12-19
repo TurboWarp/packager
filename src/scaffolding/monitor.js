@@ -170,7 +170,7 @@ class VariableMonitor extends Monitor {
 
     this.parent._monitorOverlay.appendChild(this.root);
 
-    this._value = '';
+    this._value = null;
   }
 
   setVariableValue (value) {
@@ -180,8 +180,7 @@ class VariableMonitor extends Monitor {
       const runtime = this.parent.vm.runtime;
       runtime.ioDevices.cloud.requestUpdateVariable(variable.name, variable.value);
     }
-    this._value = value;
-    this.valueElement.textContent = value;
+    this.updateValue(value);
   }
 
   onsliderchange (e) {
@@ -195,7 +194,15 @@ class VariableMonitor extends Monitor {
       return;
     }
 
-    let value = monitor.get('value');
+    this.updateValue(monitor.get('value'));
+  }
+
+  updateValue (value) {
+    if (this._value !== null && Object.is(this._rawValue, value)) {
+      return;
+    }
+    this._rawValue = value;
+
     if (typeof value === 'number' && !Object.is(value, -0)) {
       value = Number(value.toFixed(6));
     }
@@ -583,6 +590,9 @@ class ListMonitor extends Monitor {
   }
 
   updateValue (value) {
+    if (!Array.isArray(value)) {
+      value = [];
+    }
     this.value = value;
 
     if (value.length !== this.oldLength) {
