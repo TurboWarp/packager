@@ -30,8 +30,6 @@ jobs:
         mkdir -p web
         npm run build-prod
         cp -r dist/* web
-      env:
-        ENABLE_SERVICE_WORKER: "1"
     - name: Build standalone
       run: |
         npm run build-standalone-prod
