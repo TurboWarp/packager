@@ -78,7 +78,6 @@ const makeScaffolding = ({full}) => ({
         }]
       }]),
       {
-        test: /\.css$/i,
         resourceQuery: /raw/,
         type: 'asset/source'
       },
