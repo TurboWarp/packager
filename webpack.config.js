@@ -4,7 +4,6 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const AddBuildIDToOutputPlugin = require('./src/build/add-build-id-to-output-plugin');
-const EagerDynamicImportPlugin = require('./src/build/eager-dynamic-import-plugin');
 
 const isProduction = process.env.NODE_ENV === 'production';
 const isStandalone = !!process.env.STANDALONE;
@@ -149,6 +148,11 @@ const makeWebsite = () => ({
     }
   },
   module: {
+    parser: {
+      javascript: {
+        dynamicImportMode: isStandalone ? 'eager' : 'lazy'
+      }
+    },
     rules: [
       {
         test: /\.png|\.svg$/i,
@@ -185,9 +189,10 @@ const makeWebsite = () => ({
     new HtmlWebpackPlugin({
       filename: 'index.html',
       template: './src/p4/template.ejs',
-      chunks: ['p4']
+      chunks: ['p4'],
+      inject: 'body',
+      scriptLoading: 'blocking'
     }),
-    ...(isStandalone ? [new EagerDynamicImportPlugin()] : []),
     ...(process.env.BUNDLE_ANALYZER === 'p4' ? [new BundleAnalyzerPlugin()] : [])
   ],
   devServer: {
