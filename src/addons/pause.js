@@ -84,6 +84,14 @@ export default function ({ scaffolding }) {
     }
   };
 
+  if (vm.runtime.audioEngine) {
+    const audioContext = vm.runtime.audioEngine.audioContext;
+    const originalResume = audioContext.resume;
+    audioContext.resume = function () {
+      return paused ? Promise.resolve() : originalResume.call(this);
+    };
+  }
+
   const originalStepThreads = vm.runtime.sequencer.stepThreads;
   vm.runtime.sequencer.stepThreads = function () {
     if (paused) {
