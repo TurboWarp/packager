@@ -324,6 +324,7 @@ class Scaffolding extends EventTarget {
     this.vm.setCompatibilityMode(true);
     this.vm.setLocale(navigator.language);
     this.vm.on('MONITORS_UPDATE', this._onmonitorsupdate.bind(this));
+    this.vm.runtime.on('AFTER_EXECUTE', this._onafterexecute.bind(this));
     this.vm.runtime.on('QUESTION', this._onquestion.bind(this));
     this.vm.on('PROJECT_RUN_START', () => this.dispatchEvent(new Event('PROJECT_RUN_START')));
     this.vm.on('PROJECT_RUN_STOP', () => this.dispatchEvent(new Event('PROJECT_RUN_STOP')));
@@ -439,6 +440,22 @@ class Scaffolding extends EventTarget {
       }
       const monitorObject = this._monitors.get(id);
       monitorObject.update(monitorData);
+    }
+  }
+
+  _onafterexecute () {
+    if (this._monitors.size === 0) {
+      return;
+    }
+    const monitorState = this.vm.runtime.getMonitorState();
+    for (const [id, monitorObject] of this._monitors.entries()) {
+      if (!monitorObject.visible) {
+        continue;
+      }
+      const monitorData = monitorState.get(id);
+      if (monitorData && monitorData.visible) {
+        monitorObject.updateValue(monitorData.value);
+      }
     }
   }
 
